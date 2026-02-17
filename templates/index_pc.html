@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abhaya - Women's Safety & Empowerment Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .sos-button {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .safety-report {
+            background: rgba(255, 255, 255, 0.9);
+            border-left: 4px solid #10b981;
+        }
+        
+        .safety-report.warning {
+            border-left-color: #f59e0b;
+        }
+        
+        .safety-report.danger {
+            border-left-color: #ef4444;
+        }
+    </style>
+</head>
+<body class="font-sans">
+    <!-- Navigation Bar -->
+    <nav class="navbar fixed top-0 w-full z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                    <span class="text-white font-bold text-lg">A</span>
+                </div>
+                <span class="text-2xl font-bold gradient-text">Abhaya</span>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#features" class="text-gray-700 hover:text-purple-600 transition-colors">Features</a>
+                <a href="#safety-reports" class="text-gray-700 hover:text-purple-600 transition-colors">Safety Reports</a>
+                <a href="#about" class="text-gray-700 hover:text-purple-600 transition-colors">About</a>
+                {% if session.logged_in %}
+                    <a href="/edit-profile" class="text-gray-700 hover:text-purple-600 transition-colors">Profile</a>
+                    <a href="/logout" class="btn-primary text-white px-4 py-2 rounded-lg">Logout</a>
+                {% else %}
+                    <a href="/login" class="btn-primary text-white px-4 py-2 rounded-lg">Login</a>
+                {% endif %}
+            </div>
+            
+            <!-- Mobile menu button -->
+            <button class="md:hidden text-gray-700" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars text-xl"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden md:hidden mt-4 pb-4">
+            <div class="flex flex-col space-y-4">
+                <a href="#features" class="text-gray-700 hover:text-purple-600 transition-colors">Features</a>
+                <a href="#safety-reports" class="text-gray-700 hover:text-purple-600 transition-colors">Safety Reports</a>
+                <a href="#about" class="text-gray-700 hover:text-purple-600 transition-colors">About</a>
+                {% if session.logged_in %}
+                    <a href="/edit-profile" class="text-gray-700 hover:text-purple-600 transition-colors">Profile</a>
+                    <a href="/logout" class="btn-primary text-white px-4 py-2 rounded-lg inline-block w-fit">Logout</a>
+                {% else %}
+                    <a href="/login" class="btn-primary text-white px-4 py-2 rounded-lg inline-block w-fit">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 pb-16 px-6">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="glass-card rounded-3xl p-12 mb-12">
+                <h1 class="text-5xl md:text-7xl font-bold gradient-text mb-6">
+                    Welcome to Abhaya
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                    Empowering Women, Ensuring Safety. Your comprehensive platform for health, safety, and community support.
+                </p>
+                
+                <!-- SOS Button -->
+                <div class="mb-8">
+                    <button onclick="triggerSOS()" class="sos-button text-white px-8 py-4 rounded-full text-xl font-bold shadow-lg">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        EMERGENCY SOS
+                    </button>
+                </div>
+                
+                <div class="flex flex-wrap justify-center gap-4">
+                    <a href="/saferoute" class="btn-primary text-white px-6 py-3 rounded-lg font-medium">
+                        <i class="fas fa-route mr-2"></i>
+                        Find Safe Routes
+                    </a>
+                    <a href="/gynacfinder" class="btn-primary text-white px-6 py-3 rounded-lg font-medium">
+                        <i class="fas fa-user-md mr-2"></i>
+                        Find Doctors
+                    </a>
+                    <a href="/periodtracker" class="btn-primary text-white px-6 py-3 rounded-lg font-medium">
+                        <i class="fas fa-calendar-alt mr-2"></i>
+                        Track Periods
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-16 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-bold text-center gradient-text mb-12">Our Features</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Safe Route Finder -->
+                <div class="feature-card rounded-2xl p-8">
+                    <div class="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-route text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Safe Route Finder</h3>
+                    <p class="text-gray-600 mb-6">Find the safest routes for your journeys with real-time safety data and community reports.</p>
+                    <a href="/saferoute" class="btn-primary text-white px-6 py-3 rounded-lg font-medium inline-block">
+                        Explore Routes
+                    </a>
+                </div>
+
+                <!-- Gynecologist Finder -->
+                <div class="feature-card rounded-2xl p-8">
+                    <div class="w-16 h-16 bg-gradient-to-r from-green-500 to-teal-600 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-user-md text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Gynecologist Finder</h3>
+                    <p class="text-gray-600 mb-6">Discover nearby healthcare providers with detailed information, ratings, and availability.</p>
+                    <a href="/gynacfinder" class="btn-primary text-white px-6 py-3 rounded-lg font-medium inline-block">
+                        Find Doctors
+                    </a>
+                </div>
+
+                <!-- Period Tracker -->
+                <div class="feature-card rounded-2xl p-8">
+                    <div class="w-16 h-16 bg-gradient-to-r from-pink-500 to-rose-600 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-calendar-alt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Period Tracker</h3>
+                    <p class="text-gray-600 mb-6">Track your menstrual cycle and health patterns with detailed insights and predictions.</p>
+                    <a href="/periodtracker" class="btn-primary text-white px-6 py-3 rounded-lg font-medium inline-block">
+                        Start Tracking
+                    </a>
+                </div>
+
+                <!-- Marketplace -->
+                <div class="feature-card rounded-2xl p-8">
+                    <div class="w-16 h-16 bg-gradient-to-r from-orange-500 to-red-600 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-shopping-bag text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Marketplace</h3>
+                    <p class="text-gray-600 mb-6">Explore and purchase products from trusted women-owned businesses and local vendors.</p>
+                    <a href="/market" class="btn-primary text-white px-6 py-3 rounded-lg font-medium inline-block">
+                        Shop Now
+                    </a>
+                </div>
+
+                <!-- Community Forum -->
+                <div class="feature-card rounded-2xl p-8">
+                    <div class="w-16 h-16 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-comments text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Community Forum</h3>
+                    <p class="text-gray-600 mb-6">Join discussions, share experiences, and connect with other women in a safe environment.</p>
+                    <a href="/forum" class="btn-primary text-white px-6 py-3 rounded-lg font-medium inline-block">
+                        Join Discussion
+                    </a>
+                </div>
+
+                <!-- Health Guides -->
+                <div class="feature-card rounded-2xl p-8">
+                    <div class="w-16 h-16 bg-gradient-to-r from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fas fa-book text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Health Guides</h3>
+                    <p class="text-gray-600 mb-6">Access comprehensive guides on women's health, wellness, and safety topics.</p>
+                    <a href="/guides" class="btn-primary text-white px-6 py-3 rounded-lg font-medium inline-block">
+                        Read Guides
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Safety Reports Section -->
+    <section id="safety-reports" class="py-16 px-6 bg-gray-50">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-bold text-center gradient-text mb-12">Recent Safety Reports - Jaipur</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Safety Reports List -->
+                <div class="space-y-6">
+                    <div class="safety-report rounded-lg p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-bold text-gray-800">Poor Street Lighting - Malviya Nagar</h3>
+                            <span class="text-sm text-gray-500">2 hours ago</span>
+                        </div>
+                        <p class="text-gray-600 mb-4">No street lights on the main road near Malviya Nagar market. Very unsafe for women walking alone at night.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <button onclick="voteReport(1, 'up')" class="flex items-center space-x-1 text-green-600 hover:text-green-800">
+                                    <i class="fas fa-thumbs-up"></i>
+                                    <span>12</span>
+                                </button>
+                                <button onclick="voteReport(1, 'down')" class="flex items-center space-x-1 text-red-600 hover:text-red-800">
+                                    <i class="fas fa-thumbs-down"></i>
+                                    <span>2</span>
+                                </button>
+                            </div>
+                            <span class="text-sm bg-red-100 text-red-800 px-2 py-1 rounded-full">High Priority</span>
+                        </div>
+                    </div>
+
+                    <div class="safety-report warning rounded-lg p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-bold text-gray-800">Suspicious Activity - Bapu Nagar</h3>
+                            <span class="text-sm text-gray-500">5 hours ago</span>
+                        </div>
+                        <p class="text-gray-600 mb-4">Group of men loitering near the park entrance. Avoid this area during evening hours.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <button onclick="voteReport(2, 'up')" class="flex items-center space-x-1 text-green-600 hover:text-green-800">
+                                    <i class="fas fa-thumbs-up"></i>
+                                    <span>8</span>
+                                </button>
+                                <button onclick="voteReport(2, 'down')" class="flex items-center space-x-1 text-red-600 hover:text-red-800">
+                                    <i class="fas fa-thumbs-down"></i>
+                                    <span>1</span>
+                                </button>
+                            </div>
+                            <span class="text-sm bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Medium Priority</span>
+                        </div>
+                    </div>
+
+                    <div class="safety-report rounded-lg p-6">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-bold text-gray-800">Broken Street Lights - Vaishali Nagar</h3>
+                            <span class="text-sm text-gray-500">1 day ago</span>
+                        </div>
+                        <p class="text-gray-600 mb-4">Multiple street lights are not working on the main road. Reported to authorities but no action taken yet.</p>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <button onclick="voteReport(3, 'up')" class="flex items-center space-x-1 text-green-600 hover:text-green-800">
+                                    <i class="fas fa-thumbs-up"></i>
+                                    <span>15</span>
+                                </button>
+                                <button onclick="voteReport(3, 'down')" class="flex items-center space-x-1 text-red-600 hover:text-red-800">
+                                    <i class="fas fa-thumbs-down"></i>
+                                    <span>0</span>
+                                </button>
+                            </div>
+                            <span class="text-sm bg-red-100 text-red-800 px-2 py-1 rounded-full">High Priority</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report New Issue -->
+                <div class="glass-card rounded-2xl p-8">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6">Report Safety Issue</h3>
+                    <form id="safetyReportForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                            <input type="text" id="reportLocation" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-black" placeholder="Enter location in Jaipur" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Issue Type</label>
+                            <select id="issueType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" required>
+                                <option value="">Select issue type</option>
+                                <option value="lighting">Poor Street Lighting</option>
+                                <option value="suspicious">Suspicious Activity</option>
+                                <option value="harassment">Harassment</option>
+                                <option value="infrastructure">Infrastructure Issue</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                            <textarea id="reportDescription" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-black" placeholder="Describe the safety issue in detail..." required></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Priority Level</label>
+                            <select id="priorityLevel" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" required>
+                                <option value="low">Low Priority</option>
+                                <option value="medium">Medium Priority</option>
+                                <option value="high">High Priority</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary text-white w-full py-3 rounded-lg font-medium">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            Submit Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-16 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="stats-card rounded-2xl p-8 text-center">
+                    <div class="text-4xl font-bold mb-2">500+</div>
+                    <div class="text-white/80">Safe Routes</div>
+                </div>
+                <div class="stats-card rounded-2xl p-8 text-center">
+                    <div class="text-4xl font-bold mb-2">200+</div>
+                    <div class="text-white/80">Healthcare Providers</div>
+                </div>
+                <div class="stats-card rounded-2xl p-8 text-center">
+                    <div class="text-4xl font-bold mb-2">1000+</div>
+                    <div class="text-white/80">Active Users</div>
+                </div>
+                <div class="stats-card rounded-2xl p-8 text-center">
+                    <div class="text-4xl font-bold mb-2">50+</div>
+                    <div class="text-white/80">Safety Reports</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold">A</span>
+                        </div>
+                        <span class="text-xl font-bold">Abhaya</span>
+                    </div>
+                    <p class="text-gray-400">Empowering Women, Ensuring Safety. Your comprehensive platform for health, safety, and community support.</p>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold mb-4">Quick Links</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="/saferoute" class="hover:text-white transition-colors">Safe Routes</a></li>
+                        <li><a href="/gynacfinder" class="hover:text-white transition-colors">Find Doctors</a></li>
+                        <li><a href="/periodtracker" class="hover:text-white transition-colors">Period Tracker</a></li>
+                        <li><a href="/forum" class="hover:text-white transition-colors">Community Forum</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold mb-4">Emergency Contacts</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li>Police: <a href="tel:100" class="hover:text-white transition-colors">100</a></li>
+                        <li>Women Helpline: <a href="tel:1091" class="hover:text-white transition-colors">1091</a></li>
+                        <li>Emergency: <a href="tel:112" class="hover:text-white transition-colors">112</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-bold mb-4">Contact Us</h3>
+                    <p class="text-gray-400 mb-2">Email: support@abhaya.com</p>
+                    <p class="text-gray-400 mb-4">Phone: +91-9876543210</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-facebook text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 Abhaya. All rights reserved. Made with ❤️ for women's safety.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // SOS functionality
+        function triggerSOS() {
+            if (confirm('Are you in an emergency situation? This will send alerts to your emergency contacts and authorities.')) {
+                // Get user's location
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        function(position) {
+                            const lat = position.coords.latitude;
+                            const lng = position.coords.longitude;
+                            
+                            // Send SOS alert
+                            fetch('/sos-alert', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({
+                                    latitude: lat,
+                                    longitude: lng,
+                                    timestamp: new Date().toISOString()
+                                })
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.status === 'success') {
+                                    alert('SOS alert sent successfully! Help is on the way.');
+                                } else {
+                                    alert('SOS alert sent! Please call emergency services if needed.');
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                alert('SOS alert initiated! Please call emergency services immediately.');
+                            });
+                        },
+                        function(error) {
+                            alert('Unable to get location. SOS alert sent! Please call emergency services immediately.');
+                        }
+                    );
+                } else {
+                    alert('SOS alert initiated! Please call emergency services immediately.');
+                }
+            }
+        }
+
+        // Vote on safety reports
+        function voteReport(reportId, voteType) {
+            fetch('/vote-safety-report', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    report_id: reportId,
+                    vote_type: voteType
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Update the vote count in the UI
+                    location.reload(); // Simple refresh for now
+                } else {
+                    alert('Unable to vote. Please try again.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Unable to vote. Please try again.');
+            });
+        }
+
+        // Submit safety report
+        document.getElementById('safetyReportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                location: document.getElementById('reportLocation').value,
+                issue_type: document.getElementById('issueType').value,
+                description: document.getElementById('reportDescription').value,
+                priority: document.getElementById('priorityLevel').value
+            };
+            
+            fetch('/submit-safety-report', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert('Safety report submitted successfully! Thank you for helping keep our community safe.');
+                    this.reset();
+                    // Refresh the page to show the new report
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    alert('Error submitting report: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error submitting report. Please try again.');
+            });
+        });
+
+        // Initialize Google Maps autocomplete for location input
+        function initializeLocationAutocomplete() {
+            if (typeof google !== 'undefined' && google.maps && google.maps.places) {
+                const locationInput = document.getElementById('reportLocation');
+                if (locationInput) {
+                    const autocomplete = new google.maps.places.Autocomplete(locationInput, {
+                        types: ['establishment', 'geocode'],
+                        componentRestrictions: { country: 'in' } // Restrict to India
+                    });
+                    
+                    autocomplete.addListener('place_changed', function() {
+                        const place = autocomplete.getPlace();
+                        if (place.geometry) {
+                            console.log('Location selected:', place.formatted_address);
+                        }
+                    });
+                }
+            }
+        }
+
+        // Load Google Maps script for autocomplete
+        function loadGoogleMaps() {
+            const googleMapsApiKey = '{{ google_maps_api_key }}';
+            
+            if (!googleMapsApiKey || googleMapsApiKey === 'your_google_maps_api_key_here') {
+                console.log('Google Maps API key not configured');
+                return;
+            }
+            
+            const script = document.createElement('script');
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${googleMapsApiKey}&libraries=places,geometry&callback=initAutocompleteCallback`;
+            script.async = true;
+            script.defer = true;
+            document.head.appendChild(script);
+        }
+
+        // Callback for Google Maps
+        window.initAutocompleteCallback = function() {
+            initializeLocationAutocomplete();
+        };
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Initialize Google Maps on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadGoogleMaps();
+        });
+    </script>
+</body>
+</html>

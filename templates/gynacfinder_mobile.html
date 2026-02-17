@@ -1,0 +1,261 @@
+{% extends 'base_mobile.html' %}
+
+{% block title %}Gynecologist Finder - Abhaya{% endblock %}
+
+{% block extra_css %}
+<style>
+    #map {
+        height: 400px;
+        width: 100%;
+        border-radius: 12px;
+    }
+    
+    .doctor-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .rating {
+        color: #fbbf24;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="text-center mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold mb-4">Find Gynecologists</h1>
+        <p class="text-gray-300 mb-6">Discover nearby healthcare providers</p>
+    </div>
+
+    <!-- Search Form -->
+    <div class="doctor-card rounded-2xl p-6 mb-8">
+        <div class="flex gap-4 mb-4">
+            <input type="text" id="searchLocation" class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black text-black" placeholder="Enter location or use current">
+            <button id="getCurrentLocation" class="btn-primary px-4 py-3 rounded-lg">Current</button>
+        </div>
+        <button id="searchDoctors" class="btn-primary w-full py-3 rounded-lg">Search Gynecologists</button>
+    </div>
+
+    <!-- Map -->
+    <div class="doctor-card rounded-2xl p-6 mb-8">
+        <h2 class="text-xl font-semibold text-black mb-4">Map View</h2>
+        <div id="map"></div>
+    </div>
+
+    <!-- Results -->
+    <div id="doctorResults" class="space-y-4"></div>
+
+    <!-- Safety Reports Section -->
+    <div class="doctor-card rounded-2xl p-6 mb-8">
+        <h2 class="text-xl font-semibold text-black mb-4">Nearby Safety Reports</h2>
+        <div id="nearbyReports" class="space-y-4">
+            <!-- Dummy safety reports will be loaded here -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Request location permission and load nearby reports
+    function requestLocationAndLoadReports() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    console.log('Location permission granted');
+                    // Load nearby safety reports
+                    loadNearbyReports(position.coords.latitude, position.coords.longitude);
+                },
+                function(error) {
+                    console.log('Location permission denied or error:', error.message);
+                    // Load default reports for Jaipur
+                    loadNearbyReports(26.9124, 75.7873);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 300000
+                }
+            );
+        } else {
+            // Load default reports for Jaipur
+            loadNearbyReports(26.9124, 75.7873);
+        }
+    }
+
+    // Load nearby safety reports
+    function loadNearbyReports(lat, lng) {
+        fetch('/api/safety-reports?location=Jaipur')
+            .then(response => response.json())
+            .then(data => {
+                const reportsContainer = document.getElementById('nearbyReports');
+                if (data.reports && data.reports.length > 0) {
+                    reportsContainer.innerHTML = data.reports.slice(0, 3).map(report => `
+                        <div class="safety-report p-4 rounded-lg border-l-4 ${getPriorityColor(report.priority)}">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-semibold text-black">${report.location}</h3>
+                                <span class="text-xs text-gray-500">${formatTime(report.created_at)}</span>
+                            </div>
+                            <p class="text-gray-600 text-sm mb-3">${report.description}</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-green-600 text-sm">👍 ${report.upvotes || 0}</span>
+                                    <span class="text-red-600 text-sm">👎 ${report.downvotes || 0}</span>
+                                </div>
+                                <span class="text-xs px-2 py-1 rounded-full ${getPriorityBadge(report.priority)}">${report.priority}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    reportsContainer.innerHTML = '<p class="text-gray-500 text-center">No safety reports available</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading safety reports:', error);
+                document.getElementById('nearbyReports').innerHTML = '<p class="text-red-500 text-center">Error loading reports</p>';
+            });
+    }
+
+    // Helper functions for safety reports
+    function getPriorityColor(priority) {
+        switch(priority) {
+            case 'high': return 'border-red-500 bg-red-50';
+            case 'medium': return 'border-yellow-500 bg-yellow-50';
+            case 'low': return 'border-green-500 bg-green-50';
+            default: return 'border-gray-500 bg-gray-50';
+        }
+    }
+
+    function getPriorityBadge(priority) {
+        switch(priority) {
+            case 'high': return 'bg-red-100 text-red-800';
+            case 'medium': return 'bg-yellow-100 text-yellow-800';
+            case 'low': return 'bg-green-100 text-green-800';
+            default: return 'bg-gray-100 text-gray-800';
+        }
+    }
+
+    function formatTime(timestamp) {
+        const date = new Date(timestamp);
+        const now = new Date();
+        const diff = now - date;
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const days = Math.floor(hours / 24);
+        
+        if (days > 0) return `${days} day${days > 1 ? 's' : ''} ago`;
+        if (hours > 0) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+        return 'Just now';
+    }
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+        requestLocationAndLoadReports();
+    });
+    let map;
+    let currentLocation = null;
+    let searchAutocomplete = null;
+
+    function initMap() {
+        // Check if Google Maps API key is available
+        const googleMapsApiKey = '{{ google_maps_api_key }}';
+        
+        if (!googleMapsApiKey || googleMapsApiKey === 'your_google_maps_api_key_here') {
+            console.log('Google Maps API key not configured');
+            return;
+        }
+
+        // Load Google Maps script with Places library
+        const script = document.createElement('script');
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${googleMapsApiKey}&libraries=places,geometry&callback=initMapCallback`;
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+    }
+
+    // Callback function for Google Maps
+    window.initMapCallback = function() {
+        map = new google.maps.Map(document.getElementById('map'), {
+            zoom: 13,
+            center: { lat: 28.6139, lng: 77.2090 },
+            styles: [
+                { elementType: 'geometry', stylers: [{ color: '#242f3e' }] },
+                { elementType: 'labels.text.fill', stylers: [{ color: '#746855' }] },
+                { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#d59563' }] },
+                { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#38414e' }] }
+            ]
+        });
+    }
+
+    document.getElementById('getCurrentLocation').addEventListener('click', function() {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            currentLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
+            map.setCenter(currentLocation);
+            map.setZoom(15);
+            document.getElementById('searchLocation').value = 'Current Location';
+        });
+    });
+
+    document.getElementById('searchDoctors').addEventListener('click', function() {
+        const location = document.getElementById('searchLocation').value;
+        fetch(`/gynecologists?location=${encodeURIComponent(location)}`)
+            .then(response => response.json())
+            .then(data => displayDoctors(data.gynecologists || []))
+            .catch(error => console.error('Error:', error));
+    });
+
+    function displayDoctors(doctors) {
+        const resultsDiv = document.getElementById('doctorResults');
+        resultsDiv.innerHTML = doctors.map(doctor => `
+            <div class="doctor-card rounded-2xl p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-xl font-semibold text-black">${doctor.name}</h3>
+                        <p class="text-gray-600">${doctor.specialization || 'General Gynecology'}</p>
+                    </div>
+                    <div class="rating">${'★'.repeat(Math.floor(doctor.rating || 4))}</div>
+                </div>
+                <p class="text-gray-600 mb-4">${doctor.location}</p>
+                <div class="flex gap-4">
+                    <a href="tel:${doctor.contact_number}" class="btn-primary px-4 py-2 rounded-lg text-sm">Call</a>
+                    <a href="mailto:${doctor.email}" class="btn-secondary px-4 py-2 rounded-lg text-sm">Email</a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Initialize autocomplete after map is loaded
+    function initializeAutocomplete() {
+        if (typeof google !== 'undefined' && google.maps && google.maps.places) {
+            const searchInput = document.getElementById('searchLocation');
+            searchAutocomplete = new google.maps.places.Autocomplete(searchInput, {
+                types: ['establishment', 'geocode'],
+                componentRestrictions: { country: 'in' } // Restrict to India
+            });
+
+            // Add event listener for place selection
+            searchAutocomplete.addListener('place_changed', function() {
+                const place = searchAutocomplete.getPlace();
+                if (place.geometry) {
+                    map.setCenter(place.geometry.location);
+                    map.setZoom(15);
+                    
+                    // Add a marker for the selected place
+                    new google.maps.Marker({
+                        position: place.geometry.location,
+                        map: map,
+                        title: place.name
+                    });
+                }
+            });
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        initMap();
+        // Initialize autocomplete after a short delay to ensure Google Maps is loaded
+        setTimeout(initializeAutocomplete, 1000);
+    });
+</script>
+{% endblock %}
